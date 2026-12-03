@@ -610,6 +610,10 @@ class HCSessionReconnect(HCSession):
             await self._recv_loop()
         except (aiohttp.ClientConnectionError, aiohttp.ServerTimeoutError) as exc:
             self._logger.debug(exc)
+            if self._reconnect and not self._socket.closed:
+                # aiohttp can raise here (failed auto pong) with the websocket
+                # still marked open; close it so the reconnect below starts
+                await self._socket.close()
         except asyncio.CancelledError:
             self._logger.debug("Receive loop cancelled")
             self._reconnect = False  # Disable reconnect on cancel
