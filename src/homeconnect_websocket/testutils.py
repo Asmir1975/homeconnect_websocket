@@ -68,6 +68,8 @@ class MockAppliance(HomeAppliance):
         self.commands = {}
         self.options = {}
         self.programs = {}
+        self.list_availability = {}
+        self._list_callbacks = set()
         self._create_entities(_description)
 
 
