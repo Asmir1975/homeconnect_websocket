@@ -25,7 +25,7 @@ from .session import ConnectionState, HCSession, HCSessionReconnect
 from .task_manager import TaskManager
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import Awaitable, Callable, Coroutine
 
     from aiohttp import ClientSession
 
@@ -67,6 +67,11 @@ class HomeAppliance:
     _task_manager: TaskManager
     _ext_connection_state_callback: Callable[[ConnectionState], Awaitable[None]] | None
     callback_manager: CallbackManager
+
+    list_availability: dict[int, bool]
+    "availability of description lists without own entity, by uid"
+
+    _list_callbacks: set[Callable[[int], Coroutine]]
 
     def __init__(  # noqa: PLR0913
         self,
@@ -144,6 +149,8 @@ class HomeAppliance:
         self.commands = {}
         self.options = {}
         self.programs = {}
+        self.list_availability = {}
+        self._list_callbacks = set()
         self._create_entities(description)
 
     async def connect(self) -> None:
@@ -184,10 +191,12 @@ class HomeAppliance:
             recompute = snapshot
             if snapshot:
                 self._option_overlays.clear()
+            seen_lists: set[int] = set()
             for entity in data:
                 uid = int(entity["uid"])
                 if uid not in self.entities_uid:
                     self._logger.debug("Recived Update for unkown entity %s", uid)
+                    await self._update_list(entity, seen_lists)
                     continue
                 target = self.entities_uid[uid]
                 if isinstance(target, Option):
@@ -210,10 +219,38 @@ class HomeAppliance:
                         recompute = True
                 await target.update(entity)
 
+            if snapshot:
+                await self._drop_lists(seen_lists)
+
             context = self._current_program_uid()
             if recompute or context != self._option_context:
                 self._option_context = context
                 await self._apply_option_context()
+
+    async def _update_list(self, entity: dict, seen: set[int]) -> None:
+        """Store the availability of a list and call the list callbacks."""
+        if "available" not in entity or "value" in entity:
+            return
+        uid = int(entity["uid"])
+        seen.add(uid)
+        self.list_availability[uid] = bool(entity["available"])
+        for callback in self._list_callbacks:
+            await self.callback_manager.schedule_callback(callback, uid)
+
+    async def _drop_lists(self, keep: set[int]) -> None:
+        """Forget lists missing in a snapshot, they are at their default again."""
+        for uid in [uid for uid in self.list_availability if uid not in keep]:
+            del self.list_availability[uid]
+            for callback in self._list_callbacks:
+                await self.callback_manager.schedule_callback(callback, uid)
+
+    def register_list_callback(self, callback: Callable[[int], Coroutine]) -> None:
+        """Register a callback for list availability, called with the list uid."""
+        self._list_callbacks.add(callback)
+
+    def unregister_list_callback(self, callback: Callable[[int], Coroutine]) -> None:
+        """Unregister a list callback."""
+        self._list_callbacks.discard(callback)
 
     def _current_program_uid(self) -> int | None:
         """UID of the active program, else of the selected program, else None."""
