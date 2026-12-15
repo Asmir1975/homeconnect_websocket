@@ -81,7 +81,7 @@ class HCSocket:
 
     @abstractmethod
     async def _receive(self, message: aiohttp.WSMessage) -> str:
-        """Recive message."""
+        """Receive message."""
         self._logger.debug("Received %s: %s", self._url, str(message.data))
         return str(message.data)
 
@@ -104,7 +104,7 @@ class HCSocket:
         return True
 
     async def receive(self, timeout: float | None = None) -> str:  # noqa: ASYNC109
-        """Recive single message."""
+        """Receive single message."""
         msg = await self._websocket.receive(timeout)
         return await self._receive(msg)
 
@@ -226,7 +226,7 @@ class AesSocket(HCSocket):
         self._websocket = await self._ws_connect()
 
     async def send(self, clear_msg: str) -> None:
-        """Recive message."""
+        """Receive message."""
         self._logger.debug("Send     %s: %s", self._url, clear_msg)
         if isinstance(clear_msg, str):
             clear_msg = bytes(clear_msg, "utf-8")

@@ -95,7 +95,7 @@ class HomeAppliance:
             iv64 (Optional[str]): urlsafe base64 encoded iv64 key (only AES)
             session (Optional[aiohttp.ClientSession]): ClientSession
             logger (Optional[Logger]): Logger
-            reconect (bool): Automatic Reconect
+            reconect (bool): Automatic Reconnect
             connection_callback (Optional[Callable[[ConnectionState], Awaitable[None]]]): Called when connection state changes
 
         """  # noqa: E501
@@ -156,7 +156,7 @@ class HomeAppliance:
         await self._task_manager.shutdown()
 
     async def _message_handler(self, message: Message) -> None:
-        """Handel received messages."""
+        """Handle received messages."""
         if message.data is None:
             return
         if message.action == Action.NOTIFY:
@@ -187,7 +187,11 @@ class HomeAppliance:
             for entity in data:
                 uid = int(entity["uid"])
                 if uid not in self.entities_uid:
-                    self._logger.debug("Recived Update for unkown entity %s", uid)
+                    self._logger.debug(
+                        "Ignoring update for UID %s, "
+                        "it is not in the appliance profile",
+                        uid,
+                    )
                     continue
                 target = self.entities_uid[uid]
                 if isinstance(target, Option):
@@ -333,7 +337,7 @@ class HomeAppliance:
         return entity
 
     async def get_wifi_networks(self) -> list[dict]:
-        """Get info on avalibel WiFi networks."""
+        """Get info on available WiFi networks."""
         msg = Message(resource="/ci/wifiNetworks", action=Action.GET)
         rsp = await self.session.send_sync(msg)
         return rsp.data

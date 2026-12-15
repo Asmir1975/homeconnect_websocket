@@ -360,7 +360,7 @@ async def test_session_handshake_3(
 
 @pytest.mark.asyncio
 async def test_session_connect_failed() -> None:
-    """Test Session connction failing."""
+    """Test Session connection failing."""
     connection_callback = AsyncMock()
 
     session = HCSession(
@@ -391,7 +391,7 @@ async def test_session_connect_failed() -> None:
 async def test_session_auth_error_tls(
     appliance_server_tls: Callable[..., Awaitable[ApplianceServer]],
 ) -> None:
-    """Test Session connction failing."""
+    """Test Session connection failing."""
     appliance_server = await appliance_server_tls(DEVICE_MESSAGE_SET_1)
 
     session = HCSession(
@@ -411,7 +411,7 @@ async def test_session_auth_error_tls(
 async def test_session_auth_error_aes(
     appliance_server_aes: Callable[..., Awaitable[ApplianceServerAes]],
 ) -> None:
-    """Test Session connction failing."""
+    """Test Session connection failing."""
     appliance_server = await appliance_server_aes(DEVICE_MESSAGE_SET_1)
 
     session = HCSession(
@@ -432,7 +432,7 @@ async def test_session_auth_error_aes(
 async def test_session_allready_connected(
     appliance_server: Callable[..., Awaitable[ApplianceServer]],
 ) -> None:
-    """Test Session connction failing."""
+    """Test Session connection failing."""
     appliance = await appliance_server(DEVICE_MESSAGE_SET_3)
     connection_callback = AsyncMock()
 

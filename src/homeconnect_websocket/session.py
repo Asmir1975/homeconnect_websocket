@@ -293,7 +293,7 @@ class HCSession(HCSessionBase):
             self._set_connection_state(ConnectionState.CONNECTED)
 
     async def close(self) -> None:
-        """Close connction."""
+        """Close connection."""
         self._logger.info("Closing connection to %s", self._host)
         if self.connection_state not in (
             ConnectionState.CLOSED,
@@ -371,11 +371,11 @@ class HCSession(HCSessionBase):
                     self._response_queues[message.msg_id].put_nowait(message)
             except KeyError:
                 self._logger.debug(
-                    "Received response for unkown Msg ID %s", message.msg_id
+                    "Received response for unknown Msg ID %s", message.msg_id
                 )
             except asyncio.QueueFull:
                 self._logger.warning(
-                    "Queue for response message %s is allready full",
+                    "Queue for response message %s is already full",
                     message.msg_id,
                 )
             except asyncio.QueueShutDown:
@@ -419,7 +419,7 @@ class HCSession(HCSessionBase):
         handshake_id = self._handshake_counter
         self._set_connection_state(ConnectionState.HANDSHAKE)
         try:
-            # responde to init message
+            # respond to init message
             await self.send(
                 message_init.responde(
                     {
@@ -525,7 +525,7 @@ class HCSession(HCSessionBase):
             self._last_msg_id += 1
 
     async def _reset(self) -> None:
-        """Rest connction state."""
+        """Reset connection state."""
         self.service_versions.clear()
 
         async with self._response_lock:
@@ -550,7 +550,7 @@ class HCSessionReconnect(HCSession):
         await super().connect()
 
     async def close(self) -> None:
-        """Close connction."""
+        """Close connection."""
         self._reconnect = False
         if self._reconnect_task is not None and not self._reconnect_task.done():
             self._reconnect_task.cancel()

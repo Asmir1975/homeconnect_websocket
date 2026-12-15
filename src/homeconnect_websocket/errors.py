@@ -8,16 +8,16 @@ class HomeConnectError(Exception):
 
 
 class CodeResponsError(HomeConnectError):
-    """Code Response Recived from Appliance."""
+    """Code Response Received from Appliance."""
 
     def __init__(self, code: int, resource: str, *args: object) -> None:
         """
-        Code Response Recived from Appliance.
+        Code Response Received from Appliance.
 
         Args:
         ----
-        code (int): Recived Code
-        resource (str): Recived resource
+        code (int): Received Code
+        resource (str): Received resource
         *args (object): extra args
 
         """
@@ -55,7 +55,7 @@ class HCHandshakeError(HCConnectionError):
 
 
 class AllreadyConnectedError(HCConnectionError):
-    """Client is allready connected."""
+    """Client is already connected."""
 
 
 class AuthenticationError(HCConnectionError):

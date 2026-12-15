@@ -543,7 +543,7 @@ DESCRIPTION = DeviceDescription(
 
 
 class MockApplianceType(Protocol):
-    """Typeing for mock_homeconnect_appliance fixture."""
+    """Typing for mock_homeconnect_appliance fixture."""
 
     async def __call__(  # noqa: D102
         self,

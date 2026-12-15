@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 async def test_init(
     mock_homeconnect_appliance: MockApplianceType,
 ) -> None:
-    """Test Progrmm Entity init."""
+    """Test Program Entity init."""
     description = EntityDescription(
         uid=1,
         name="Test_Program",
@@ -42,7 +42,7 @@ async def test_init(
 async def test_init_no_options(
     mock_homeconnect_appliance: MockApplianceType,
 ) -> None:
-    """Test Progrmm Entity init."""
+    """Test Program Entity init."""
     description = EntityDescription(uid=1, name="Test_Program")
 
     appliance = await mock_homeconnect_appliance()
@@ -101,7 +101,7 @@ async def test_options_public_accessor(
 async def test_select(
     mock_homeconnect_appliance: MockApplianceType,
 ) -> None:
-    """Test select Progrmm."""
+    """Test select Program."""
     description = EntityDescription(
         uid=1,
         name="Test_Program",
@@ -134,7 +134,7 @@ async def test_select(
 async def test_start(
     mock_homeconnect_appliance: MockApplianceType,
 ) -> None:
-    """Test start Progrmm."""
+    """Test start Program."""
     description = EntityDescription(
         uid=1,
         name="Test_Program",
@@ -167,7 +167,7 @@ async def test_start(
 async def test_start_options(
     mock_homeconnect_appliance: MockApplianceType,
 ) -> None:
-    """Test start Progrmm."""
+    """Test start Program."""
     description = EntityDescription(
         uid=1,
         name="Test_Program",
@@ -201,7 +201,7 @@ async def test_start_options(
 async def test_start_options_shadow(
     mock_homeconnect_appliance: MockApplianceType,
 ) -> None:
-    """Test start Progrmm."""
+    """Test start Program."""
     description = EntityDescription(
         uid=1,
         name="Test_Program",
@@ -239,7 +239,7 @@ async def test_start_options_shadow(
 async def test_start_options_override(
     mock_homeconnect_appliance: MockApplianceType,
 ) -> None:
-    """Test start Progrmm."""
+    """Test start Program."""
     description = EntityDescription(
         uid=1,
         name="Test_Program",
