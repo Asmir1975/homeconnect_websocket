@@ -177,7 +177,7 @@ class HCSessionBase:
             try:
                 message_obj = load_message(message)
                 await self._message_handler(message_obj)
-            except JSONDecodeError, KeyError:
+            except ValueError, KeyError, TypeError:
                 self._logger.warning("Can't decode message: %s", message)
 
 

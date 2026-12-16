@@ -1049,3 +1049,33 @@ async def test_pre_handshake_has_a_timeout() -> None:
         await session._pre_handshake()
 
     session._socket.receive.assert_awaited_once_with(DEFAULT_HANDSHAKE_TIMEOUT)
+
+
+@pytest.mark.asyncio
+async def test_session_unreadable_message_keeps_receiving(
+    appliance_server: Callable[..., Awaitable[ApplianceServer]],
+) -> None:
+    """A message that can't be decoded must not end the receive loop."""
+    appliance = await appliance_server(DEVICE_MESSAGE_SET_1)
+    message_handler = AsyncMock()
+    session = HCSessionReconnect(
+        appliance.host,
+        app_name=TEST_APP_NAME,
+        app_id=TEST_APP_ID,
+        psk64=None,
+        handshake=False,
+        message_handler=message_handler,
+    )
+    await session.connect()
+    await asyncio.sleep(0.1)
+    message_handler.reset_mock()
+
+    head = '{"sID":1,"msgID":1,"resource":"/ro/values","version":1,'
+    await appliance.ws.send_str(head + '"action":"UNKNOWN"}')
+    await appliance.ws.send_str(head + '"action":"NOTIFY"}')
+    await asyncio.sleep(0.5)
+
+    assert session.connected
+    message_handler.assert_awaited_once()
+
+    await session.close()
