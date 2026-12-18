@@ -567,7 +567,21 @@ class HCSessionReconnect(HCSession):
                 await self._socket.connect()
 
                 if self._do_handshake:
-                    init_message = await self._pre_handshake()
+                    try:
+                        init_message = await self._pre_handshake()
+                    except (
+                        ConnectionFailedError,
+                        HCHandshakeError,
+                        aiohttp.ClientError,
+                        TimeoutError,
+                    ) as exc:
+                        # No receive loop runs yet, so this socket would stay open
+                        with contextlib.suppress(Exception):
+                            async with asyncio.timeout(5):
+                                await self._socket.close()
+                        if isinstance(exc, HCHandshakeError):
+                            raise ConnectionFailedError(str(exc)) from exc
+                        raise
                     self._task_manager.create_background_task(
                         self._wrap_recv_loop(), eager_start=True
                     )

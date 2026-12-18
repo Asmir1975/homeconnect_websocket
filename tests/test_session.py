@@ -831,6 +831,64 @@ async def test_reconnect_loop_retries_aes_timeout_before_init_message() -> None:
     assert session._retry_count == 0
 
 
+def _reconnect_session() -> HCSessionReconnect:
+    session = HCSessionReconnect(
+        "127.0.0.1",
+        app_name=TEST_APP_NAME,
+        app_id=TEST_APP_ID,
+        psk64=urlsafe_b64encode(get_random_bytes(32)).decode(),
+        iv64=urlsafe_b64encode(get_random_bytes(16)).decode(),
+        handshake=True,
+    )
+    session._socket.connect = AsyncMock(return_value=None)
+    session._socket.close = AsyncMock()
+    session._handshake = AsyncMock()
+    session._wrap_recv_loop = AsyncMock()
+    session.close = AsyncMock()
+    return session
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "error",
+    [
+        ConnectionFailedError("First received message is not init message"),
+        HCHandshakeError("Invalid init message"),
+        TimeoutError(),
+    ],
+)
+async def test_reconnect_loop_closes_socket_after_failed_init_message(
+    error: Exception,
+) -> None:
+    """A failed init message closes the socket and is retried after a pause."""
+    session = _reconnect_session()
+    session._pre_handshake = AsyncMock(side_effect=[error, Message()])
+
+    with patch(
+        "homeconnect_websocket.session.asyncio.sleep", new=AsyncMock()
+    ) as sleep_mock:
+        await session._reconnect_loop()
+
+    session._socket.close.assert_awaited_once()
+    sleep_mock.assert_awaited_once_with(1.0)
+    session._handshake.assert_awaited_once()
+    session.close.assert_not_awaited()
+    assert session.connection_state != ConnectionState.CLOSING
+    assert session._retry_count == 0
+
+
+@pytest.mark.asyncio
+async def test_reconnect_loop_stops_on_unexpected_init_error() -> None:
+    """An unexpected error still ends the loop and does not retry forever."""
+    session = _reconnect_session()
+    session._pre_handshake = AsyncMock(side_effect=RuntimeError)
+
+    await session._reconnect_loop()
+
+    session._socket.close.assert_not_awaited()
+    session.close.assert_awaited_once()
+
+
 @pytest.mark.asyncio
 async def test_reconnect_loop_backoff_capped_at_max() -> None:
     """The backoff never exceeds MAX_CONNECT_TIMEOUT, however high the retry count."""
