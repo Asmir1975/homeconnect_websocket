@@ -2,8 +2,7 @@
 
 ## Supported Versions
 
-This fork doesn't use version releases, only commits. Only the latest
-commit on `main` is supported with security fixes.
+Only the latest release is supported with security fixes.
 
 ## Reporting a Vulnerability
 
