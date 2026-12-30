@@ -2,12 +2,11 @@
 __pycache__
 .pytest*
 *.egg-info
-*/build/*
-*/dist/*
+/build/
+/dist/
 
 # misc
 .coverage
 .vscode/settings.json
 coverage.xml
 .ruff_cache
-devcontainer.env
