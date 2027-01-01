@@ -30,7 +30,14 @@ if TYPE_CHECKING:
     from aiohttp import ClientSession
 
 # Option attributes an appliance may report per program in a description change.
-_OPTION_STATE_KEYS = ("available", "access", "min", "max", "stepSize")
+_OPTION_STATE_KEYS = (
+    "available",
+    "access",
+    "min",
+    "max",
+    "stepSize",
+    "validEnumMembers",
+)
 
 
 class HomeAppliance:
@@ -184,6 +191,8 @@ class HomeAppliance:
             recompute = snapshot
             if snapshot:
                 self._option_overlays.clear()
+                for base in self._option_base.values():
+                    base["validEnumMembers"] = None
             for entity in data:
                 uid = int(entity["uid"])
                 if uid not in self.entities_uid:
@@ -240,6 +249,8 @@ class HomeAppliance:
                 state[key] = bool(value)
             elif key == "access":
                 state[key] = Access(str(value).lower())
+            elif key == "validEnumMembers":
+                state[key] = [int(member) for member in value]
             else:
                 state[key] = float(value)
         return state
@@ -253,6 +264,7 @@ class HomeAppliance:
                 "min": option.min,
                 "max": option.max,
                 "stepSize": option.step,
+                "validEnumMembers": option.valid_enum_members,
             }
         )
 
@@ -270,6 +282,7 @@ class HomeAppliance:
             option._min = effective["min"]  # noqa: SLF001
             option._max = effective["max"]  # noqa: SLF001
             option._step = effective["stepSize"]  # noqa: SLF001
+            option._valid_enum_members = effective["validEnumMembers"]  # noqa: SLF001
             await option.update({})
 
     def _create_entities(self, description: DeviceDescription) -> None:

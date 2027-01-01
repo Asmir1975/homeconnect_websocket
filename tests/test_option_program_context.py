@@ -349,3 +349,38 @@ async def test_context_change_runs_option_callbacks(
     await appliance._update_entities(select(PYROLYSIS))
     await appliance.callback_manager._task_manager.block_till_done()
     assert callback.await_count >= 1
+
+
+@pytest.mark.asyncio
+async def test_enum_members_follow_the_program(
+    mock_homeconnect_appliance: MockApplianceType,
+) -> None:
+    """The values a program offers apply only while it is selected."""
+    appliance = await appliance_with_snapshot(
+        mock_homeconnect_appliance,
+        [{"uid": LEVEL, "parentUID": GOOSE_LEGS, "validEnumMembers": [1, 2]}],
+    )
+    level = appliance.entities_uid[LEVEL]
+    assert level.valid_enum_members is None
+
+    await appliance._update_entities(select(GOOSE_LEGS))
+    assert level.valid_enum_members == [1, 2]
+
+    await appliance._update_entities(select(PYROLYSIS))
+    assert level.valid_enum_members is None
+
+
+@pytest.mark.asyncio
+async def test_new_snapshot_drops_enum_members_no_longer_listed(
+    mock_homeconnect_appliance: MockApplianceType,
+) -> None:
+    """A list from an earlier snapshot does not survive the next one."""
+    appliance = await appliance_with_snapshot(
+        mock_homeconnect_appliance,
+        [{"uid": LEVEL, "parentUID": OPTION_LIST, "validEnumMembers": [1]}],
+    )
+    level = appliance.entities_uid[LEVEL]
+    assert level.valid_enum_members == [1]
+
+    await appliance._update_entities([], snapshot=True)
+    assert level.valid_enum_members is None

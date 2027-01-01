@@ -460,6 +460,13 @@ class Command(AccessMixin, AvailableMixin, MinMaxMixin, Entity):
 class Option(AccessMixin, AvailableMixin, MinMaxMixin, Entity):
     """Represents an Option Entity."""
 
+    _valid_enum_members: list[int] | None = None
+
+    @property
+    def valid_enum_members(self) -> list[int] | None:
+        """Enum values the current program offers, None where it lists none."""
+        return self._valid_enum_members
+
 
 class Program(AvailableMixin, Entity):
     """Represents an Program Entity."""
